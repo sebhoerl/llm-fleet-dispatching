@@ -1,0 +1,154 @@
+{% macro show_metrics(version) %}
+This version achieved a validated profit of **{{ version.objective.objective }}** EUR.
+
+**Costs**
+- {{ version.objective.business["fleet_size"] }} vehicles * {{ version.objective.business["cost_per_vehicle"] }} EUR
+- {{ version.objective.business["rides"]}} rides * {{ version.objective.business["cost_per_ride"] }} EUR
+- {{ version.objective.business["fleet_distance_km"]}} vehicle-km * {{ version.objective.business["cost_per_km"] }} EUR
+- {{ version.objective.business["reimbursed_min"]}} minutes delay * {{ version.objective.business["reimbursement_per_min"] }} EUR
+- **Total**: {{ version.objective.business["costs"] }} EUR
+
+**Revenue**
+- {{ version.objective.business["rides"] }} rides * {{ version.objective.business["fare_per_ride"] }} EUR
+- {{ version.objective.business["passenger_distance_km"]}} passenger-km * {{ version.objective.business["fare_per_km"] }} EUR
+- **Total**: {{ version.objective.business["revenue"] }} EUR
+
+**Profit**
+- {{ version.objective.business["revenue"] }} EUR revenue - {{ version.objective.business["costs"] }} EUR costs = **{{ version.objective.business["profit"] }} EUR** profit
+
+**Additional statistics**
+
+- **Runtime**: {{ version.runtime }} seconds
+
+- Served requests: {{ version.objective.served }}
+  - On time: {{ version.objective.served_on_time }}
+  - Late dropoff: {{ version.objective.served_late }} (reimbursed)
+
+- Rejected requests: {{ version.objective.rejected }}
+  - By algorithm: {{ version.objective.rejected_external }}
+  - By simulator: {{ version.objective.rejected_auto }} (exceeded latest pickup time)
+{% endmacro %}
+
+{% for example in examples %}
+# Example implementation {{ loop.index }}: {{ example.name }}
+```python
+{{ example.code }}
+```
+{% endfor %}
+
+{% if history %}
+
+{% for version in history %}
+
+# Previous working version v{{ version.version }}
+
+## Code 
+
+```python
+{{ version.algorithm.code }}
+```
+
+## Output
+
+Last {{ log_limit }} lines of the standard output:
+```
+{{ version.algorithm.output }}
+```
+
+## Metrics
+
+{{ show_metrics(version) }}
+
+{% endfor %}
+{% endif %}
+
+{% if best %}
+# Best version
+
+This is the best version that has been proposed so far.
+
+## Code 
+
+```python
+{{ best.algorithm.code }}
+```
+
+## Output
+
+Last {{ log_limit }} lines of the standard output:
+```
+{{ best.algorithm.output }}
+```
+
+## Metrics
+
+{{ show_metrics(best) }}
+
+{% endif %}
+
+{% if current %}
+# Latest proposed version (v{{ current.version }})
+
+This is the latest version that has been proposed. 
+
+## Code
+
+```python
+{{ current.algorithm.code }}
+```
+
+## Output
+
+Last {{ log_limit }} lines of the standard output:
+```
+{{ current.algorithm.output }}
+```
+
+{% if current.status.algorithm != 0 or current.status.simulator != 0 %}
+## Errors
+
+This version has produced errors!
+
+{% if current.error_repeat == 1 %}
+**Attention:** The error output of the latest v{{ current.version }} was _exactly_ the same like the preceding version v{{ current.version - 1 }}. You didn't fix the error!
+{% endif %}
+
+{% if current.error_repeat > 1 %}
+**Attention:** The error output of the latest v{{ current.version }} was _exactly_ the same like the {{ current.error_repeat }} preceding versions. You didn't fix the error!
+{% endif %}
+
+{% if current.status.algorithm != 0 %}
+### Error output of the algorithm
+
+Last {{ log_limit }} lines of the algorithm's error output:
+```
+{{ current.algorithm.error }}
+```
+{% endif %}
+
+{% if current.status.simulator != 0 %}
+### Error output of the simulator
+
+Last {{ log_limit }} lines of the simulator's error output:
+```
+{{ current.simulator.error }}
+```
+{% endif %}
+
+{% else %}
+## Metrics
+
+{{ show_metrics(current) }}
+
+{% endif %}
+
+{% endif %}
+
+# Final instruction
+
+Write an improved version of the algorithm.
+- Focus on one promising incremental improvement or one major innovative change.
+- Take into account insights from the best, latest and previous versions.
+- Do NOT directly copy-paste any existing version.
+- Make sure to print valuable information for use in the next version.
+- Your answer MUST be Python code. No text markup!

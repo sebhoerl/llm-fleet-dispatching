@@ -1,0 +1,49 @@
+# Context
+
+In an on-demand mobility system, a fleet of vehicles is distributed across a road network. Their actions (picking up and dropping off passengers, relocation) are centrally controlled. Passenger requests arrive during the day and have a latest pickup time and a latest dropoff time. A **fleet dispatching algorithm** intelligently controls the actions of the vehicles to improve some key system metrics.
+
+# Task
+
+Your goal is to design a **fleet dispatching algorithm**. You have some examples and the documentation of the dispatching framework available. The process is as follows:
+
+- You propose a new version of the algorithm
+- I test the algorithm in the simulator
+- I provide you with feedback on the latest and previous versions.
+- The next iteration starts.
+
+The algorithm is always tested on the same passenger demand data. Your goal is to overfit the algorithm to this data. You may exploit any information that you can obtain. You may integrated heuristic rules.
+
+# Objective
+
+The algorithm objective is to **maximize** the **profit** of the operator. The profit is **costs - revenue**.
+
+The **cost** is calculated as follows:
+- {{ business_model["cost_per_vehicle"] }} EUR per fleet vehicle
+- {{ business_model["cost_per_ride"] }} EUR per accepted passenger ride
+- {{ business_model["cost_per_km"] }} EUR per driven kilometer
+- {{ business_model["reimbursement_per_min"] }} EUR per minute of delay (arrival after per-request indicated latest arrival time)
+
+The **revenue** is calculated as follows:
+- {{ business_model["fare_per_ride"] }} EUR per ride (flat fare)
+- {{ business_model["fare_per_km"] }} EUR per passenger kilometer (distance fare)
+
+# Dispatching rules
+
+- Each answer to the simulator must be sent at latest 60s after a message has been received.
+- The whole day simulation must take less than {{ timeout }} seconds.
+- Requests that exceed their *latest pickup time* are automatically rejected by the simulator.
+
+# Technical hints
+
+- The simulator port is passed as the first command line argument to the algorithm.
+- You see each version's code (including comments) and the last {{ log_limit }} lines of each version's standard output. You may exploit this information.
+
+# Formatting rules
+- You MUST answer with a new algorithm version. ONLY CODE, NO MARKUP!
+- The algorithm must be written in Python. You have access to the following packages: `networkx`, `pandas`, `geopandas`, `numpy`, `scikit-learn`, `scipy` 
+- Prepend your code with an explanatory comment that
+  - summarizing the intended improvements and the expected impact
+  - summarizes new and previous insights on improving the algorithm
+  - saves important ideas that may guide future versions
+
+{{ schema }}
